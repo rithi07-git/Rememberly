@@ -1,0 +1,11 @@
+{
+  "name": "Rememberly – Birthday & Event Reminder",
+  "short_name": "Rememberly",
+  "description": "Never Forget a Special Moment.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F7FA",
+  "theme_color": "#635BFF",
+  "icons": [{ "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

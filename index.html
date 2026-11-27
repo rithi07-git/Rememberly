@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rememberly – Birthday &amp; Event Reminder</title>
+<meta name="description" content="Never Forget a Special Moment.">
+<meta name="theme-color" content="#635BFF">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="side">
+  <div class="brand"><img src="assets/icons/icon.svg" alt="" width="34" height="34"><div><strong>Rememberly</strong><small>Never Forget a Special Moment.</small></div></div>
+  <nav id="nav" aria-label="Main"></nav>
+  <p class="privacy">🔒 Your data stays in this browser on this device. No account, no password.</p>
+</aside>
+
+<main id="main" tabindex="-1">
+  <header class="top">
+    <div><h1 id="pageTitle">Dashboard</h1><p id="todayLine" class="muted"></p></div>
+    <div class="top-actions">
+      <button class="btn ghost icon" id="themeBtn" aria-label="Toggle dark mode">🌓</button>
+      <button class="btn primary" data-go="add">+ Quick add</button>
+    </div>
+  </header>
+
+  <section id="v-dashboard" class="view" hidden></section>
+
+  <section id="v-add" class="view" hidden>
+    <form id="evForm" class="card form" novalidate>
+      <h2 id="formTitle">New event</h2>
+      <div class="grid2">
+        <label>Event name *<input name="name" maxlength="80" required placeholder="e.g. Sarah's Birthday"></label>
+        <label>Person's name<input name="person" maxlength="60" placeholder="e.g. Sarah Johnson"></label>
+        <label>Category *<select name="category" id="catSel"></select></label>
+        <label>Date *<input type="date" name="date" required min="1900-01-01" max="2100-12-31"></label>
+        <label>Time<input type="time" name="time" value="09:00"></label>
+        <label>Custom reminder (days before)<input type="number" name="rc" min="1" max="365" placeholder="e.g. 3"></label>
+      </div>
+      <label>Description<textarea name="desc" rows="3" maxlength="300" placeholder="Gift ideas, location, notes…"></textarea></label>
+      <fieldset><legend>Remind me</legend>
+        <label class="chk"><input type="checkbox" name="r0" checked> On the day</label>
+        <label class="chk"><input type="checkbox" name="r1" checked> 1 day before</label>
+        <label class="chk"><input type="checkbox" name="r7"> 7 days before</label>
+      </fieldset>
+      <label class="chk"><input type="checkbox" name="recurring" id="recur"> Repeat every year</label>
+      <p id="formErr" class="err" role="alert"></p>
+      <div class="row"><button class="btn primary" id="saveBtn" type="submit">Save event</button><button class="btn ghost" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+    </form>
+  </section>
+
+  <section id="v-events" class="view" hidden>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search events or people" aria-label="Search events">
+      <select id="fCat" aria-label="Filter by category"></select>
+      <select id="fSort" aria-label="Sort events">
+        <option value="soon">Soonest first</option><option value="late">Latest first</option>
+        <option value="name">Name A–Z</option><option value="recent">Recently added</option>
+      </select>
+    </div>
+    <div id="evList" class="cards"></div>
+  </section>
+
+  <section id="v-calendar" class="view" hidden>
+    <div class="card">
+      <div class="cal-head"><button class="btn ghost icon" id="prevM" aria-label="Previous month">‹</button><h2 id="calTitle"></h2><button class="btn ghost icon" id="nextM" aria-label="Next month">›</button><button class="btn ghost" id="todayM">Today</button></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="card" id="dayPanel"></div>
+  </section>
+
+  <section id="v-countdown" class="view" hidden><div id="cdList" class="cards"></div></section>
+
+  <section id="v-reminders" class="view" hidden>
+    <div class="card">
+      <h2>Browser notifications</h2>
+      <p>Status: <strong id="permState"></strong></p>
+      <div class="row"><button class="btn primary" id="askPerm">Enable notifications</button><button class="btn ghost" id="testNotif">Send a test</button></div>
+      <p class="note"><strong>Please note:</strong> reminders are checked while Rememberly is open in a browser tab or installed app (and when you reopen it). Browsers do not let a plain website run in the background once it is fully closed — that needs a push service and a server, which this local-only app does not use. iPhone and iPad only allow notifications after you add the app to your Home Screen. Keep a tab open for the most reliable alerts.</p>
+    </div>
+    <div class="card"><h2>Upcoming reminders</h2><div id="remList"></div></div>
+  </section>
+
+  <section id="v-settings" class="view" hidden>
+    <div class="card form">
+      <h2>Preferences</h2>
+      <div class="grid2">
+        <label>Your name (local profile)<input id="sName" maxlength="40" placeholder="Optional"></label>
+        <label>Theme<select id="sTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label>Date format<select id="sDate"><option value="long">27 Nov 2026</option><option value="dmy">27/11/2026</option><option value="mdy">11/27/2026</option><option value="iso">2026-11-27</option></select></label>
+        <label class="chk"><input type="checkbox" id="sNotify"> Send browser notifications</label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="muted">Events and profile are saved in this browser only. Clearing site data or switching device removes them — export a backup to keep them safe.</p>
+      <div class="row"><button class="btn ghost" id="exportBtn">Export JSON</button><button class="btn ghost" id="importBtn">Import JSON</button><button class="btn danger" id="clearBtn">Clear all data</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg"><form method="dialog"><p id="dlgMsg"></p><div class="row end"><button class="btn ghost" value="no">Cancel</button><button class="btn danger" value="yes" id="dlgOk">Confirm</button></div></form></dialog>
+<div id="toasts" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
